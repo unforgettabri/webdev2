@@ -1,37 +1,23 @@
 # Clinic Pet REST API
 
-## Base URL
-`http://localhost:8080/api/pets`
+Base URL: `http://localhost:8080/api/pets`. Responses expose DTOs, not JPA entities. List requests return Spring Data `Page<PetResponseDTO>` JSON.
 
-## Endpoints
+| Method | Path | Parameters/body | Success |
+|---|---|---|---|
+| GET | `/api/pets` | page, size, sort, direction, optional species | 200 paginated JSON |
+| GET | `/api/pets/{id}` | Pet ID | 200 Pet DTO |
+| POST | `/api/pets` | Create DTO | 201 DTO + Location |
+| PUT | `/api/pets/{id}` | Complete update DTO | 200 DTO |
+| PATCH | `/api/pets/{id}` | Partial update DTO | 200 DTO |
+| DELETE | `/api/pets/{id}` | Pet ID | 204 no body |
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/pets` | Get all pets |
-| GET | `/api/pets/{id}` | Get a pet by ID |
-| POST | `/api/pets` | Create a pet |
-| PUT | `/api/pets/{id}` | Replace a pet |
-| PATCH | `/api/pets/{id}` | Partially update a pet |
-| DELETE | `/api/pets/{id}` | Delete a pet |
+Defaults: page 0, size 20 (service clamps 1–100), sort id, direction asc. Species filtering is case-insensitive exact match.
 
-## Pagination and Filtering
+Pet DTO: `{ "id": 1, "name": "Mochi", "species": "Dog", "age": 3, "ownerId": 1 }`.
 
-Example:
-`GET /api/pets?page=0&size=5&sort=name&direction=asc`
-
-Optional parameters:
-- `page`: Page number (default: 0)
-- `size`: Results per page (default: 20, maximum: 100)
-- `sort`: Field used for sorting (default: id)
-- `direction`: `asc` or `desc`
-- `species`: Filter pets by species
-
-## Create Pet Example
-
+Create request:
 ```json
-{
-  "name": "Mochi",
-  "species": "Dog",
-  "age": 2,
-  "ownerId": 1
-}
+{ "name": "Mochi", "species": "Dog", "age": 3, "ownerId": 1 }
+```
+
+Handled errors return `status`, `message`, `timestamp`, and optional `errors`. Missing resource: 404; invalid request: 400; duplicate pet name: 409; unexpected server error: generic 500.
