@@ -16,12 +16,11 @@ public class OwnerApiController {
     public OwnerApiController(OwnerApiService service) { this.service = service; }
 
     @PreAuthorize("hasAnyRole('READER','MANAGER')")
-
     @GetMapping public List<OwnerResponseDTO> getAll() { return service.getAll(); }
-    @PreAuthorize("hasAnyRole('READER','MANAGER')")    @GetMapping("/{id}") public OwnerResponseDTO getById(@PathVariable Long id) { return service.getById(id); }
+    @PreAuthorize("hasAnyRole('READER','MANAGER')")
+    @GetMapping("/{id}") public OwnerResponseDTO getById(@PathVariable Long id) { return service.getById(id); }
 
     @PreAuthorize("hasRole('MANAGER')")
-
     @PostMapping
     public ResponseEntity<OwnerResponseDTO> create(@Valid @RequestBody OwnerRequest request) {
         OwnerResponseDTO created = service.create(request);
@@ -30,14 +29,12 @@ public class OwnerApiController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-
     @PutMapping("/{id}")
     public OwnerResponseDTO replace(@PathVariable Long id, @Valid @RequestBody OwnerRequest request) {
         return service.replace(id, request);
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
