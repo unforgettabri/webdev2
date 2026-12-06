@@ -1,6 +1,9 @@
 package com.example.tasktracker.week9.capstone.security;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "app_users")
@@ -15,6 +18,9 @@ public class SecurityUser {
     private String role;
     @Column(nullable = false)
     private boolean enabled = true;
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     protected SecurityUser() {}
     public SecurityUser(String username, String passwordHash, String role) {
@@ -25,4 +31,5 @@ public class SecurityUser {
     public String getPasswordHash() { return passwordHash; }
     public String getRole() { return role; }
     public boolean isEnabled() { return enabled; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }
