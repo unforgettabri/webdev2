@@ -65,7 +65,7 @@ public class SecurityConfiguration {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                     response.getWriter().write("{\"status\":403,\"message\":\"You do not have permission to perform this action.\"}");
-                }, API_REQUEST)
+                }, API_REQUEST))
             .logout(logout -> logout
                 .logoutUrl("/api/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) -> response.setStatus(HttpServletResponse.SC_NO_CONTENT))
