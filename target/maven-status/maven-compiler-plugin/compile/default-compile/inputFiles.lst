@@ -40,6 +40,12 @@
 /workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/api/dto/OwnerResponseDTO.java
 /workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/api/dto/PetResponseDTO.java
 /workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/api/dto/UpdatePetRequest.java
+/workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/security/AuthApiController.java
+/workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/security/ClinicUserDetailsService.java
+/workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/security/SecurityAccountProvisioner.java
+/workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/security/SecurityConfiguration.java
+/workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/security/SecurityUser.java
+/workspaces/webdev2/src/main/java/com/example/tasktracker/week9/capstone/security/SecurityUserRepository.java
 /workspaces/webdev2/src/main/java/com/example/tasktracker/week9/config/WebConfig.java
 /workspaces/webdev2/src/main/java/com/example/tasktracker/week9/model/Course.java
 /workspaces/webdev2/src/main/java/com/example/tasktracker/week9/model/Department.java
