@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -19,6 +20,8 @@ public class ClinicPetApiController {
         this.service = service;
     }
 
+    @PreAuthorize("hasAnyRole('READER','MANAGER')")
+
     @GetMapping
     public Page<PetResponseDTO> getAll(
             @RequestParam(defaultValue = "0") int page,
@@ -30,10 +33,14 @@ public class ClinicPetApiController {
         return service.getAll(page, size, sort, direction, species);
     }
 
+    @PreAuthorize("hasAnyRole('READER','MANAGER')")
+
     @GetMapping("/{id}")
     public PetResponseDTO getById(@PathVariable Long id) {
         return service.getById(id);
     }
+
+    @PreAuthorize("hasRole('MANAGER')")
 
     @PostMapping
     public ResponseEntity<PetResponseDTO> create(
@@ -47,6 +54,8 @@ public class ClinicPetApiController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @PreAuthorize("hasRole('MANAGER')")
+
     @PutMapping("/{id}")
     public PetResponseDTO replace(
             @PathVariable Long id,
@@ -54,12 +63,16 @@ public class ClinicPetApiController {
         return service.replace(id, request);
     }
 
+    @PreAuthorize("hasRole('MANAGER')")
+
     @PatchMapping("/{id}")
     public PetResponseDTO patch(
             @PathVariable Long id,
             @Valid @RequestBody UpdatePetRequest request) {
         return service.patch(id, request);
     }
+
+    @PreAuthorize("hasRole('MANAGER')")
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
