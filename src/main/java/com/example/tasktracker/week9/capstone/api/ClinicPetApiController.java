@@ -21,7 +21,6 @@ public class ClinicPetApiController {
     }
 
     @PreAuthorize("hasAnyRole('READER','MANAGER')")
-
     @GetMapping
     public Page<PetResponseDTO> getAll(
             @RequestParam(defaultValue = "0") int page,
@@ -34,14 +33,12 @@ public class ClinicPetApiController {
     }
 
     @PreAuthorize("hasAnyRole('READER','MANAGER')")
-
     @GetMapping("/{id}")
     public PetResponseDTO getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-
     @PostMapping
     public ResponseEntity<PetResponseDTO> create(
             @Valid @RequestBody CreatePetRequest request) {
@@ -55,7 +52,6 @@ public class ClinicPetApiController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-
     @PutMapping("/{id}")
     public PetResponseDTO replace(
             @PathVariable Long id,
@@ -64,7 +60,6 @@ public class ClinicPetApiController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-
     @PatchMapping("/{id}")
     public PetResponseDTO patch(
             @PathVariable Long id,
@@ -73,7 +68,6 @@ public class ClinicPetApiController {
     }
 
     @PreAuthorize("hasRole('MANAGER')")
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
