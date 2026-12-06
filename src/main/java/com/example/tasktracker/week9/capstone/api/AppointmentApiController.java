@@ -14,9 +14,9 @@ public class AppointmentApiController {
     public AppointmentApiController(AppointmentApiService service) { this.service = service; }
 
     @PreAuthorize("hasAnyRole('READER','MANAGER')")
-
     @GetMapping("/appointments") public List<AppointmentResponseDTO> getAll() { return service.getAll(); }
-    @PreAuthorize("hasAnyRole('READER','MANAGER')")    @GetMapping("/veterinarians") public List<AppointmentApiService.VeterinarianOption> getVeterinarians() {
+    @PreAuthorize("hasAnyRole('READER','MANAGER')")
+    @GetMapping("/veterinarians") public List<AppointmentApiService.VeterinarianOption> getVeterinarians() {
         return service.getVeterinarians();
     }
     @PreAuthorize("hasRole('MANAGER')")
