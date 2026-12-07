@@ -34,7 +34,7 @@ class ClinicPetApiServiceTest {
 
     @Test
     void createsPetWithTrimmedValuesAndExistingOwner() {
-        when(pets.existsByNameIgnoreCase("Mochi")).thenReturn(false);
+        when(pets.existsByNameIgnoreCase(" Mochi ")).thenReturn(false);
         when(owners.findById(7L)).thenReturn(Optional.of(owner));
         when(pets.save(any(ClinicPet.class))).thenAnswer(call -> call.getArgument(0));
 
