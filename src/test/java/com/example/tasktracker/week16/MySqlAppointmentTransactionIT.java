@@ -4,6 +4,7 @@ import com.example.tasktracker.week9.capstone.*;
 import com.example.tasktracker.week9.capstone.api.AppointmentApiService;
 import com.example.tasktracker.week9.capstone.api.dto.AppointmentBookingRequest;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
