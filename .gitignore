@@ -2,6 +2,8 @@ HELP.md
 target/
 .env
 *.log
+cookies.txt
+*.cookies
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
