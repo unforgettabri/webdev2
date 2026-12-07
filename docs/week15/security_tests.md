@@ -1,126 +1,44 @@
-
 # WEBDEV2 Week 15 Security Test Matrix
 
 **Project:** Clinic Desk  
 **Branch:** `week15`  
-**Database:** MySQL 8.4.13  
+**Database:** MySQL 8.4  
 **Application:** Spring Boot
 
-The following test cases evaluate authentication, authorization, session handling, and CSRF protection.
+Only requests actually observed in the current verification session are marked as verified. A successful manager login does not verify READER access.
 
-Only results actually observed during testing are marked as verified. Credentials, session cookies, and CSRF tokens should not be included in submitted evidence.
+| # | Scenario | Identity / Role | Expected | Actual |
+|---|---|---|---|---|
+| 1 | Anonymous protected API access | Anonymous | 401 | **PASS — 401** |
+| 2 | Valid MANAGER login | clinic-manager / MANAGER | 200 | **PASS — 200** |
+| 3 | Authenticated identity | MANAGER | 200 | **PASS — 200** |
+| 4 | Invalid credentials | clinic-manager, incorrect password | 401 | **PASS — 401** |
+| 5 | CSRF token retrieval | Anonymous | 200 with token | **PASS — 200** |
+| 6 | Valid READER login | clinic-reader / READER | 200 | **FAIL — 401** |
+| 7 | READER protected read | READER | 200 | **BLOCKED — login failed** |
+| 8 | READER mutation denied | READER + valid CSRF | 403 | Not verified |
+| 9 | MANAGER write operation | MANAGER + valid CSRF | 2xx | Not verified |
+| 10 | Missing/invalid CSRF | Authenticated user | 403 | Not verified |
+| 11 | Logout invalidates session | Authenticated user | 204, then 401 | Not verified |
 
-| # | Scenario | Identity / Role | Request | Expected Result | Actual Result |
-|---|---|---|---|---|---|
-| 1 | Anonymous access to protected API | Anonymous | `GET /api/pets` | 401 Unauthorized | Pending |
-| 2 | Valid login | `clinic-reader` / READER | `POST /api/auth/login` | 200 OK | 200 OK |
-| 3 | Invalid password | READER account with incorrect password | `POST /api/auth/login` | 401 Unauthorized | Pending |
-| 4 | READER can access clinic records | READER | `GET /api/pets` and `GET /api/owners` | 200 OK | 200 OK |
-| 5 | READER cannot delete records | READER with valid CSRF token | `DELETE /api/pets/999999` | 403 Forbidden | 403 Forbidden |
-| 6 | MANAGER can perform write operations | MANAGER | POST, PUT, PATCH, or DELETE | Authorized | Pending |
-| 7 | Missing CSRF token is rejected | Authenticated user | State-changing request without token | 403 Forbidden | Pending |
-| 8 | Logout invalidates session | Authenticated user | `POST /api/auth/logout` | 204 No Content; subsequent protected access denied | Pending |
+## Observed request details
 
-## Verified Test Results
+- `GET /api/pets` without authentication returned HTTP 401 with a JSON error.
+- `GET /api/auth/csrf` returned HTTP 200 and the configured header name `X-CSRF-TOKEN`.
+- `POST /api/auth/login` using the configured MANAGER test account returned HTTP 200 and `ROLE_MANAGER`.
+- `GET /api/auth/me` after MANAGER login returned HTTP 200 and the authenticated identity.
+- An incorrect MANAGER password returned HTTP 401.
+- `POST /api/auth/login` using the configured READER test account returned HTTP 401. The READER role and enabled flag were present in the database, but the password/provisioning mismatch was not resolved during this verification. READER authorization tests therefore remain blocked.
 
-### Test 1 — Successful Authentication
+## Security and evidence handling
 
-**Endpoint:**
+Do not commit passwords, session cookies, CSRF token values, database credentials, or real personal data. Capture sanitized screenshots only after rerunning each scenario. Never represent a pending or failed test as passed.
 
-`POST /api/auth/login`
-
-The application successfully authenticated the `clinic-reader` account.
-
-The response returned:
-
-```json
-{
-  "username": "clinic-reader",
-  "roles": [
-    "ROLE_READER",
-    "FACTOR_PASSWORD"
-  ]
-}
-```
-
-The account was authenticated successfully and its session cookie was used for subsequent requests.
-
-### Test 2 — Current Authenticated User
-
-**Endpoint:**
-
-`GET /api/auth/me`
-
-**Expected:** 200 OK
-
-**Observed:** 200 OK
-
-The application returned the current username and assigned roles, confirming that the authenticated session was maintained.
-
-### Test 3 — READER Access to Clinic Records
-
-**Requests:**
-
-```bash
-curl -i -b cookies.txt http://localhost:8080/api/pets
-
-curl -i -b cookies.txt http://localhost:8080/api/owners
-```
-
-**Expected:** 200 OK
-
-**Observed:** Both requests returned HTTP 200.
-
-The pet endpoint returned the existing pet record, while the owner endpoint returned the existing owner record.
-
-This confirms that READER accounts can access permitted clinic resources.
-
-### Test 4 — READER Mutation Restriction
-
-**Request:**
-
-```bash
-curl -i -b cookies.txt -c cookies.txt -X DELETE \
-  http://localhost:8080/api/pets/999999 \
-  -H "X-CSRF-TOKEN: $TOKEN"
-```
-
-A fresh CSRF token was retrieved before sending the request.
-
-**Expected:** 403 Forbidden
-
-**Observed:** HTTP 403
-
-Response:
-
-```json
-{
-  "status": 403,
-  "message": "You do not have permission to perform this action.",
-  "errors": null
-}
-```
-
-This confirms that the backend prevents READER accounts from performing restricted operations, even when a valid CSRF token is supplied.
-
-## Test Conclusion
-
-The verified tests demonstrate that:
-
-- The READER account can authenticate successfully.
-- The authenticated session remains accessible through the current-user endpoint.
-- READER accounts can retrieve pet and owner records.
-- READER accounts cannot delete protected records.
-- Backend authorization is enforced independently of frontend restrictions.
-
-The remaining scenarios should only be marked complete after their corresponding requests have been executed.
-
-## Evidence
-
-Recommended evidence files:
-
-- `evidence/01-reader-login.png`
-- `evidence/02-authenticated-user.png`
-- `evidence/03-reader-pets-access.png`
-- `evidence/04-reader-owners-access.png`
-- `evidence/05-reader-delete-forbidden.png`
+Suggested evidence:
+- `evidence/01-anonymous-401.png`
+- `evidence/02-manager-login.png`
+- `evidence/03-manager-auth-me.png`
+- `evidence/04-invalid-login-401.png`
+- `evidence/05-csrf-token-retrieval.png`
+- `evidence/06-reader-login-result.png`
+- Additional screenshots only after the corresponding tests genuinely pass.
