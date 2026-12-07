@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -47,9 +47,8 @@ class ClinicApiSecurityTest {
     }
 
     @Test
-    @WithMockUser(username = "reader", roles = "READER")
     void deniesReaderPetCreationEvenWithValidCsrf() throws Exception {
-        mvc.perform(post("/api/pets").with(csrf())
+        mvc.perform(post("/api/pets").with(user("reader").roles("READER")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Mochi\",\"species\":\"Dog\",\"age\":3,\"ownerId\":1}"))
             .andExpect(status().isForbidden())
@@ -57,17 +56,15 @@ class ClinicApiSecurityTest {
     }
 
     @Test
-    @WithMockUser(username = "manager", roles = "MANAGER")
     void allowsManagerToReadPetList() throws Exception {
-        mvc.perform(get("/api/pets"))
+        mvc.perform(get("/api/pets").with(user("manager").roles("MANAGER")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content").isArray());
     }
 
     @Test
-    @WithMockUser(username = "manager", roles = "MANAGER")
     void rejectsInvalidPetPayloadWithValidationResponse() throws Exception {
-        mvc.perform(post("/api/pets").with(csrf())
+        mvc.perform(post("/api/pets").with(user("manager").roles("MANAGER")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\" \",\"species\":\"Dog\",\"age\":-1,\"ownerId\":1}"))
             .andExpect(status().isBadRequest())
@@ -76,9 +73,8 @@ class ClinicApiSecurityTest {
     }
 
     @Test
-    @WithMockUser(username = "manager", roles = "MANAGER")
     void returnsNotFoundForMissingPet() throws Exception {
-        mvc.perform(get("/api/pets/987654321"))
+        mvc.perform(get("/api/pets/987654321").with(user("manager").roles("MANAGER")))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.status").value(404));
     }
