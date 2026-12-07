@@ -1,6 +1,7 @@
 name: Week 16 verification
 
 on:
+  workflow_dispatch:
   push:
     branches: [week16]
   pull_request:
