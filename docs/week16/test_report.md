@@ -41,7 +41,13 @@ The opt-in MySQL test requires a disposable database named `webdev2_week16_it_<s
 - `MYSQL_IT_USERNAME`
 - `MYSQL_IT_PASSWORD`
 
-The URL must target the exact database name. The integration class checks the name before cleanup and refuses other database names. Run the integration class separately with `-Dweek16.mysql.it=true`; capture the real Maven output and the SQL pre/post counts.
+The URL must target the exact database name. The integration class checks the name before cleanup and refuses other database names. Run the integration class separately with:
+
+```bash
+./mvnw -Dtest=MySqlAppointmentTransactionIT -Dweek16.mysql.it=true test
+```
+
+Capture the real Maven output and the SQL pre/post counts.
 
 | State | Appointment rows | Veterinarian appointment_count |
 |---|---:|---:|
