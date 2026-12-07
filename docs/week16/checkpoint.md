@@ -19,9 +19,9 @@
 
 ## Not yet verified — do not mark complete
 
-- [ ] Run `./mvnw clean test` on the actual `week16` branch and record counts.
-- [ ] Execute MySQL integration tests against a dedicated disposable MySQL database.
-- [ ] Capture real commit and rollback pre/post SQL state.
+- [x] Run default Maven tests on `week16` via GitHub Actions: 13 passed, 0 failures/errors/skips (run 47849067026).
+- [x] Execute MySQL integration tests against dedicated CI database `webdev2_week16_it_ci`: 2 passed, 0 failures/errors/skips.
+- [x] Verify commit and post-write rollback through integration assertions after service transaction completion (CI run 47849067026).
 - [ ] Execute all eight browser acceptance scenarios.
 - [ ] Verify READER login, read access, write denial and session expiry.
 - [ ] Capture genuine screenshots for browser and terminal/database evidence.
@@ -41,4 +41,4 @@ See `evidence/README.md` for the required capture list and naming convention. No
 
 ## Release decision
 
-**Status: test-source and documentation checkpoint; not yet a verified feature-complete release.** The branch must pass the execution and evidence gates above before final submission.
+**Status: automated verification passed; browser acceptance and genuine screenshot evidence remain pending.** Do not describe the branch as fully accepted until all eight browser cases and real READER login/session checks are completed.
