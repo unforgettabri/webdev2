@@ -30,6 +30,7 @@ class MySqlAppointmentTransactionIT {
 
     @DynamicPropertySource
     static void mysqlProperties(DynamicPropertyRegistry registry) {
+        requireDedicatedTarget();
         registry.add("spring.datasource.url", () -> URL);
         registry.add("spring.datasource.username", () -> USER);
         registry.add("spring.datasource.password", () -> PASSWORD);
@@ -44,18 +45,19 @@ class MySqlAppointmentTransactionIT {
     @Autowired VeterinarianRepository veterinarians;
 
     @BeforeAll
-    void requireDedicatedDatabase() {
-        assertNotNull(URL, "MYSQL_IT_URL must be configured");
-        assertNotNull(DATABASE, "MYSQL_IT_DATABASE must be configured");
-        assertTrue(DATABASE.matches("webdev2_week16_it_[a-zA-Z0-9_]+"),
-            "Refusing to run destructive integration setup outside a dedicated webdev2_week16_it_* database");
-        assertTrue(URL.contains("/" + DATABASE), "MYSQL_IT_URL must target MYSQL_IT_DATABASE");
-        assertTrue(URL.startsWith("jdbc:mysql:"), "MySQL JDBC URL is required");
+    void requireDedicatedDatabase() { requireDedicatedTarget(); }
+
+    private static void requireDedicatedTarget() {
+        if (URL == null || DATABASE == null || !DATABASE.matches("webdev2_week16_it_[a-zA-Z0-9_]+")
+                || !URL.startsWith("jdbc:mysql:") || !URL.contains("/" + DATABASE)) {
+            throw new IllegalStateException("Refusing to start MySQL integration tests: configure MYSQL_IT_URL and MYSQL_IT_DATABASE to the same dedicated webdev2_week16_it_* database.");
+        }
     }
 
     @BeforeEach
     void clearTestRows() {
         jdbc.execute("DELETE FROM clinic_appointments");
+        jdbc.execute("DELETE FROM clinic_vaccination_records");
         jdbc.execute("DELETE FROM clinic_pets");
         jdbc.execute("DELETE FROM clinic_owners");
         jdbc.execute("DELETE FROM clinic_veterinarians");
