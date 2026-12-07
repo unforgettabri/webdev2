@@ -1,0 +1,42 @@
+name: Week 16 verification
+
+on:
+  push:
+    branches: [week16]
+  pull_request:
+    branches: [week16]
+
+jobs:
+  automated-tests:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: week16-ci-root-password
+          MYSQL_DATABASE: webdev2_week16_it_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pweek16-ci-root-password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - name: Check out week16
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run unit and API/security tests
+        run: ./mvnw --batch-mode --no-transfer-progress clean test
+      - name: Run real MySQL transaction tests
+        env:
+          MYSQL_IT_URL: jdbc:mysql://127.0.0.1:3306/webdev2_week16_it_ci?useSSL=false&allowPublicKeyRetrieval=true
+          MYSQL_IT_DATABASE: webdev2_week16_it_ci
+          MYSQL_IT_USERNAME: root
+          MYSQL_IT_PASSWORD: week16-ci-root-password
+        run: ./mvnw --batch-mode --no-transfer-progress -Dtest=MySqlAppointmentTransactionIT -Dweek16.mysql.it=true test
