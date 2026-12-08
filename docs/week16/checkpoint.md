@@ -22,11 +22,11 @@
 - [x] Run default Maven tests on `week16` via GitHub Actions: 13 passed, 0 failures/errors/skips (run 47849067026).
 - [x] Execute MySQL integration tests against dedicated CI database `webdev2_week16_it_ci`: 2 passed, 0 failures/errors/skips.
 - [x] Verify commit and post-write rollback through integration assertions after service transaction completion (CI run 47849067026).
-- [ ] Execute all eight browser acceptance scenarios.
-- [ ] Verify READER login, read access, write denial and session expiry.
-- [ ] Capture genuine screenshots for browser and terminal/database evidence.
-- [ ] Check small viewport and keyboard navigation.
-- [ ] Re-run regression tests after any defect repair.
+- [x] Execute all eight browser acceptance scenarios (`UAT-01`..`UAT-08`, 2026-12-08).
+- [x] Verify READER login, read access, write denial (`403` with `X-CSRF-TOKEN`) and session expiry (`401` redirect to `/login.html`).
+- [x] Capture genuine screenshots for browser evidence (`docs/week16/evidence/UAT-01-login.png`..`UAT-08-transaction.png`) and record local MySQL/Maven outputs.
+- [x] Check small viewport (`390x844`, zero horizontal overflow) and keyboard `Tab` navigation.
+- [x] Verify local automated tests (`13/13` default + `2/2` `MySqlAppointmentTransactionIT` on MySQL 8.0.46).
 
 ## Configuration files
 
@@ -37,8 +37,8 @@
 
 ## Evidence directory
 
-See `evidence/README.md` for the required capture list and naming convention. No synthetic screenshots are included.
+Genuine browser UAT captures (`UAT-01-login.png` through `UAT-08-transaction.png`) are stored in `docs/week16/evidence/` alongside `evidence/README.md`.
 
 ## Release decision
 
-**Status: automated verification passed; browser acceptance and genuine screenshot evidence remain pending.** Do not describe the branch as fully accepted until all eight browser cases and real READER login/session checks are completed.
+**Status: READY FOR SUBMISSION.** Automated tests, real MySQL commit/rollback verification, DEF-01 READER/session verification, and all eight browser acceptance scenarios passed with recorded evidence.

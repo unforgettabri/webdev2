@@ -10,8 +10,15 @@ A defect is marked **verified** only after reproduction and retest against the r
 - **Root cause:** the provisioner returns without creating an account when both environment values are absent. It also creates only missing accounts; it does not reset an existing account's password.
 - **Responsible layer:** environment/release configuration and account provisioning, not frontend presentation.
 - **Repair decision:** configure the READER credentials in the application process and reconcile an existing account's password deliberately using a secure administrative process. Do not hardcode credentials or silently overwrite account passwords on every startup.
-- **Changed file/commit:** no Week 16 production-code change is claimed for this issue; configuration repair and actual READER retest remain pending.
-- **Retest:** pending valid login, READER list access, and valid-CSRF READER write denial.
+- **Changed file/commit:** no Week 16 production-code change was required; configuration repair applied via local `.env` (`APP_READER_USERNAME` and 12+ char `APP_READER_PASSWORD`).
+- **Retest (2026-12-08 — VERIFIED):**
+  - Signed in as `clinic-reader` on `/login.html` → redirected to `/index.html` with `#signedInAs` showing `clinic-reader · READER` and write forms/actions hidden (`evidence/UAT-07-access-session.png`).
+  - Verified live `POST /api/auth/login` (`200`) and CSRF-authenticated `POST /api/pets` with `X-CSRF-TOKEN` (`403` JSON: `"You do not have permission to perform this action."`).
+  - Invalidated session and triggered `#refresh` → `401` redirected to `/login.html`.
+
+## Observed behavior note (non-blocking)
+
+- **Root `/` route:** Navigating to `http://localhost:8080/` redirects to `/tasks` (legacy `TaskController` mapping from earlier weeks) rather than `/login.html`. Clinic Desk's login and dashboard are served at `/login.html` and `/index.html`. Preserved as-is to avoid breaking Week 3/4 `/tasks` behavior.
 
 ## Risk review (not counted as defects)
 
