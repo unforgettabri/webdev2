@@ -52,7 +52,7 @@ public class SecurityConfiguration {
             .sessionManagement(config -> config.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index.html", "/login.html", "/login.js", "/styles.css",
-                    "/api/auth/csrf", "/api/auth/login", "/error").permitAll()
+                    "/api/auth/csrf", "/api/auth/login", "/api/health", "/error").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll())
             .exceptionHandling(errors -> errors

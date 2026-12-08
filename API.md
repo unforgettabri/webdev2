@@ -1,44 +1,71 @@
-# Clinic Desk REST API — Week 14
+# Clinic Desk REST API — Week 17 Release
 
-Base URL: `/api`. All responses are DTOs, never JPA entity graphs.
+Base URL: `/api` (served from the same origin as the static frontend). All responses use DTOs, never JPA entity graphs.
 
-## Pets
+## Authentication & CSRF
 
-| Method | Path | Body / query | Success |
+- **Session mechanism:** Spring Security session cookie (`JSESSIONID`, `HttpOnly`, `SameSite=Strict`, `Secure` controlled by `SESSION_COOKIE_SECURE`).
+- **CSRF protection:** `HttpSessionCsrfTokenRepository` expecting header `X-CSRF-TOKEN` on all state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
+- **Role access:**
+  - `GET /api/**` (Pets, Owners, Appointments, Veterinarians): authenticated `READER` or `MANAGER`
+  - `POST`, `PUT`, `PATCH`, `DELETE` on `/api/pets/**`, `/api/owners/**`, `/api/appointments`: `MANAGER` only (`403` for `READER` even with valid CSRF)
+
+| Method | Path | Auth / CSRF | Body | Success / Errors |
+|---|---|---|---|---|
+| GET | `/api/auth/csrf` | Public | — | `200` `{"headerName":"X-CSRF-TOKEN","token":"..."}` |
+| POST | `/api/auth/login` | Public + CSRF | `{"username","password"}` | `200` `{"username","roles"}`; `401` invalid credentials |
+| GET | `/api/auth/me` | Authenticated | — | `200` `{"username","roles"}`; `401` unauthenticated |
+| POST | `/api/auth/logout` | Authenticated + CSRF | — | `204` empty body (invalidates session & `JSESSIONID`) |
+
+## Health Check
+
+| Method | Path | Auth | Success / Errors |
 |---|---|---|---|
-| GET | `/pets` | page, size, sort, direction, optional species | 200 Page |
-| GET | `/pets/{id}` | — | 200 Pet DTO |
-| POST | `/pets` | name, species, age, ownerId | 201 DTO + Location |
-| PUT | `/pets/{id}` | Complete name, species, age, ownerId | 200 DTO |
-| PATCH | `/pets/{id}` | One or more of those fields | 200 DTO |
-| DELETE | `/pets/{id}` | — | 204 empty body |
+| GET | `/api/health` | Public | `200` `{"status":"UP","database":"UP"}`; `503` `{"status":"DOWN","database":"DOWN"}` |
 
-Create DTO example: `{"name":"Mochi","species":"Dog","age":3,"ownerId":1}`.
-Pet DTO: `{"id":1,"name":"Mochi","species":"Dog","age":3,"ownerId":1}`.
-PUT is full replacement of the updatable fields; PATCH changes only supplied non-null fields.
+## Pets (`/api/pets`)
 
-## Owners
+| Method | Path | Role | Body / Query | Success |
+|---|---|---|---|---|
+| GET | `/api/pets` | `READER`, `MANAGER` | `page`, `size`, `sort`, `direction`, optional `species` | `200` Page of Pet DTOs |
+| GET | `/api/pets/{id}` | `READER`, `MANAGER` | — | `200` Pet DTO |
+| POST | `/api/pets` | `MANAGER` + CSRF | `name`, `species`, `age`, `ownerId` | `201` DTO + `Location` header |
+| PUT | `/api/pets/{id}` | `MANAGER` + CSRF | Complete `name`, `species`, `age`, `ownerId` | `200` DTO |
+| PATCH | `/api/pets/{id}` | `MANAGER` + CSRF | One or more of `name`, `species`, `age`, `ownerId` | `200` DTO |
+| DELETE | `/api/pets/{id}` | `MANAGER` + CSRF | — | `204` empty body |
 
-| Method | Path | Body | Success |
-|---|---|---|---|
-| GET | `/owners` | — | 200 array |
-| GET | `/owners/{id}` | — | 200 Owner DTO |
-| POST | `/owners` | firstName, lastName, phoneNumber | 201 DTO + Location |
-| PUT | `/owners/{id}` | Complete owner representation | 200 DTO |
-| DELETE | `/owners/{id}` | — | 204 empty body |
+- **Pet DTO:** `{"id":1,"name":"Mochi","species":"Dog","age":3,"ownerId":1}`
+- Duplicate pet name returns `409`; deleting a pet with appointments or vaccination records returns `409`.
 
-Owner DTO: `{"id":1,"firstName":"Alex","lastName":"Santos","phoneNumber":"09123456789"}`. Owner create/update never accepts an ID. An owner with pets cannot be deleted (409); reassign pets first.
+## Owners (`/api/owners`)
 
-## Appointment workflow
+| Method | Path | Role | Body | Success |
+|---|---|---|---|---|
+| GET | `/api/owners` | `READER`, `MANAGER` | — | `200` array of Owner DTOs |
+| GET | `/api/owners/{id}` | `READER`, `MANAGER` | — | `200` Owner DTO |
+| POST | `/api/owners` | `MANAGER` + CSRF | `firstName`, `lastName`, optional `phoneNumber` | `201` DTO + `Location` header |
+| PUT | `/api/owners/{id}` | `MANAGER` + CSRF | Complete `firstName`, `lastName`, optional `phoneNumber` | `200` DTO |
+| DELETE | `/api/owners/{id}` | `MANAGER` + CSRF | — | `204` empty body |
 
-| Method | Path | Body | Success |
-|---|---|---|---|
-| GET | `/appointments` | — | 200 array |
-| GET | `/veterinarians` | — | 200 current selector options |
-| POST | `/appointments` | petId, veterinarianId, appointmentDate, reasonForVisit | 201 appointment DTO |
+- **Owner DTO:** `{"id":1,"firstName":"Alex","lastName":"Santos","phoneNumber":"09123456789"}`
+- Deleting an owner who still has registered pets returns `409`.
 
-Booking is one service transaction. The service validates the pet, locks the veterinarian row with a pessimistic write lock, inserts and flushes the appointment, then increments and flushes the veterinarian's appointment count. A failure at either write rolls back both. The browser makes one POST only.
+## Appointments & Veterinarians
 
-## Error contract
+| Method | Path | Role | Body | Success |
+|---|---|---|---|---|
+| GET | `/api/appointments` | `READER`, `MANAGER` | — | `200` array of Appointment DTOs |
+| GET | `/api/veterinarians` | `READER`, `MANAGER` | — | `200` array of Veterinarian options with `appointmentCount` |
+| POST | `/api/appointments` | `MANAGER` + CSRF | `petId`, `veterinarianId`, `appointmentDate`, optional `reasonForVisit` | `201` Appointment DTO |
 
-Handled errors use `status`, `message`, `timestamp`, and optional `errors` (array of `field` / `message`). Common statuses: 400 Bean Validation/business input; 404 missing pet/owner/veterinarian; 409 duplicate pet name, referenced owner/pet delete, or database/concurrency conflict; 500 generic unexpected failure. No stack traces are returned. DELETE returns 204 with no response body; clients must not parse JSON for 204.
+Booking runs in a single `@Transactional` service method: it validates the pet, acquires a pessimistic write lock on the veterinarian row, inserts and flushes the appointment, then increments and flushes `appointment_count`. Failure at either write rolls back both.
+
+## Error Contract
+
+Handled API errors return `{"status":..., "message":..., "timestamp":..., "errors":...}` without stack traces:
+- `400`: Bean Validation or invalid input (`errors` lists `field` and `message`)
+- `401`: Unauthenticated request or invalid login
+- `403`: Insufficient role (`READER` attempting write) or missing/invalid CSRF token
+- `404`: Missing pet, owner, or veterinarian
+- `409`: Duplicate pet name or protected delete conflict
+- `500`: Generic unexpected error (`"An unexpected error occurred"`)
