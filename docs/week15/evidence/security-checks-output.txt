@@ -1,0 +1,39 @@
+=== 1. Anonymous GET /api/pets ===
+{"status":401,"message":"Sign in is required."}
+HTTP_CODE=401
+
+=== 2. Invalid password login ===
+{"status":401,"message":"Invalid username or password."}
+HTTP_CODE=401
+
+=== 3. Valid READER login ===
+{"username":"clinic-reader","roles":["ROLE_READER","FACTOR_PASSWORD"]}
+HTTP_CODE=200
+
+=== 4. READER GET /api/pets ===
+{"content":[{"id":1,"name":"Mochi","species":"Dog","age":3,"ownerId":1}],"empty":false,"first":true,"last":true,"number":0,"numberOfElements":1,"pageable":{"offset":0,"pageNumber":0,"pageSize":5,"paged":true,"sort":{"empty":false,"sorted":true,"unsorted":false},"unpaged":false},"size":5,"sort":{"empty":false,"sorted":true,"unsorted":false},"totalElements":1,"totalPages":1}
+HTTP_CODE=200
+
+=== 5. READER POST /api/pets with valid CSRF ===
+{"status":403,"message":"You do not have permission to perform this action.","timestamp":"2026-12-09T00:18:43.2441669","errors":null}
+HTTP_CODE=403
+
+=== 6a. Valid MANAGER login ===
+{"username":"clinic-manager","roles":["ROLE_MANAGER","FACTOR_PASSWORD"]}
+HTTP_CODE=200
+
+=== 7. MANAGER POST /api/pets WITHOUT CSRF token ===
+{"status":403,"message":"You do not have permission to perform this action."}
+HTTP_CODE=403
+
+=== 6b. MANAGER POST /api/pets WITH valid CSRF token ===
+{"id":3,"name":"Week15TempPet","species":"Cat","age":2,"ownerId":1}
+HTTP_CODE=201
+
+=== 8a. MANAGER POST /api/auth/logout ===
+
+HTTP_CODE=204
+
+=== 8b. Subsequent GET /api/pets with old session ===
+{"status":401,"message":"Sign in is required."}
+HTTP_CODE=401
